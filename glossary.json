@@ -91,7 +91,7 @@
     "levels": [
       {
         "ch": 2,
-        "def": "Everything the app currently remembers. In Memento it is one big object called state."
+        "def": "Everything the app currently remembers. In Memento, your whole account is one object, kept in the phone's memory while the app runs."
       },
       {
         "ch": 14,
@@ -709,6 +709,10 @@
     "term": "Command",
     "levels": [
       {
+        "ch": 2,
+        "def": "A small message that says what should change, like Memento's closeDay. Later the word also means a line you type into the terminal."
+      },
+      {
         "ch": 6,
         "def": "A program plus what you hand it. One grammar, every time: name first, then arguments."
       }
@@ -1065,6 +1069,10 @@
   "guard-clause": {
     "term": "Guard clause",
     "levels": [
+      {
+        "ch": 1,
+        "def": "A check at the top of a function that stops it early when something is wrong, like Memento's hold refusing a second Done."
+      },
       {
         "ch": 10,
         "def": "A check at the top of a function that returns early on a bad case, so the real work below stays flat. Memento's persistState() and sendAiAnswer() both open with one."
@@ -2900,6 +2908,33 @@
       {
         "ch": 28,
         "def": "A review by a session, ideally a different model, that has not seen the reasoning and must reconstruct intent from the diff. If it cannot, that is the finding. Self-review cannot replace it, because an agent reviews its own work with the assumptions that produced it."
+      }
+    ]
+  },
+  "sync": {
+    "term": "Sync",
+    "levels": [
+      {
+        "ch": 2,
+        "def": "Keeping two copies of the same data the same, like the phone's copy of your account and the database's copy."
+      }
+    ]
+  },
+  "revision": {
+    "term": "Revision",
+    "levels": [
+      {
+        "ch": 2,
+        "def": "A number that goes up by one with every save, so a database can refuse a copy made from an older version."
+      }
+    ]
+  },
+  "scheduled-job": {
+    "term": "Scheduled job (cron)",
+    "levels": [
+      {
+        "ch": 2,
+        "def": "A program a server runs on a clock, not because someone asked. Memento's reminder engine runs every 30 minutes."
       }
     ]
   }

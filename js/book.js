@@ -44,6 +44,16 @@
     [29, 'run-native', 'Run Memento\'s native app yourself'],
     [30, 'graduation', 'Graduation']
   ];
+  // 2.0 drafts live in v2/ (body data-edition="2") with their own chapter list, until 2.0 replaces v1.
+  var EDITION2 = !!document.body && document.body.getAttribute('data-edition') === '2';
+  var CH_DIR = EDITION2 ? 'v2/chapters/' : 'chapters/';
+  if (EDITION2) {
+    CHAPTERS = [
+      [1, 'the-machine', 'The machine does exactly what you say'],
+      [2, 'one-hold-of-done', 'One hold of Done, end to end']
+    ];
+    WEEKS = ['Part 1: The picture (sample)'];
+  }
   var PASSPHRASE = 'banana'; // A lock on a screen door. This is obscurity, not security. Chapter 18 explains why.
 
   /* ---------- 2. Tiny helpers ---------- */
@@ -155,7 +165,7 @@
     CHAPTERS.forEach(function (c, i) {
       if (i % 5 === 0) side.appendChild(el('div', { class: 'week' }, [WEEKS[i / 5]]));
       var pad = c[0] < 10 ? '0' + c[0] : '' + c[0];
-      var a = el('a', { class: 'ch' + (c[0] === chapterNo ? ' here' : '') + (p.done[c[0]] ? ' is-done' : ''), href: root + 'chapters/' + pad + '-' + c[1] + '.html' }, [
+      var a = el('a', { class: 'ch' + (c[0] === chapterNo ? ' here' : '') + (p.done[c[0]] ? ' is-done' : ''), href: root + CH_DIR + pad + '-' + c[1] + '.html' }, [
         el('span', { class: 'n' }, [String(c[0])]), el('span', {}, [c[2]]), el('span', { class: 'done' })
       ]);
       side.appendChild(a);
@@ -199,7 +209,7 @@
         var n = chapterNo + (dx < 0 ? 1 : -1);
         if (n < 1 || n > CHAPTERS.length) return;
         var c = CHAPTERS[n - 1], pad = n < 10 ? '0' + n : '' + n;
-        go(root + 'chapters/' + pad + '-' + c[1] + '.html', true);
+        go(root + CH_DIR + pad + '-' + c[1] + '.html', true);
       }, { passive: true });
     })();
     // Contents drawer: follows the finger in from the left edge and back out, then snaps.
@@ -239,7 +249,7 @@
     var pn = el('div', { class: 'pn' });
     function link(c, cls, label) {
       var pad = c[0] < 10 ? '0' + c[0] : '' + c[0];
-      return el('a', { class: cls, href: root + 'chapters/' + pad + '-' + c[1] + '.html' }, [el('small', {}, [label]), c[0] + '. ' + c[2]]);
+      return el('a', { class: cls, href: root + CH_DIR + pad + '-' + c[1] + '.html' }, [el('small', {}, [label]), c[0] + '. ' + c[2]]);
     }
     if (CHAPTERS[i - 1]) pn.appendChild(link(CHAPTERS[i - 1], 'prev', 'Previous')); else pn.appendChild(el('span'));
     if (CHAPTERS[i + 1]) pn.appendChild(link(CHAPTERS[i + 1], 'next', 'Next'));
@@ -488,10 +498,10 @@
       if (target && target <= CHAPTERS.length) {
         var c = CHAPTERS[target - 1], pad = c[0] < 10 ? '0' + c[0] : '' + c[0];
         var mins = au.chapter === target && au.time > 20 ? Math.round(au.time / 60) : 0;
-        var card = el('a', { class: 'continue', href: root + 'chapters/' + pad + '-' + c[1] + '.html' }, [
+        var card = el('a', { class: 'continue', href: root + CH_DIR + pad + '-' + c[1] + '.html' }, [
           el('span', { class: 'k' }, [mins ? 'CONTINUE LISTENING' : 'CONTINUE READING']),
           el('span', { class: 't' }, [c[0] + '. ' + c[2]]),
-          el('span', { class: 's' }, [mins ? mins + ' min in. Tap to pick up where the narrator stopped.' : (doneList.length + ' of 30 done. Tap to keep going.')])
+          el('span', { class: 's' }, [mins ? mins + ' min in. Tap to pick up where the narrator stopped.' : (doneList.length + ' of ' + CHAPTERS.length + ' done. Tap to keep going.')])
         ]);
         if (mins) card.addEventListener('click', function () { store('bcb_resume_play', true); });
         var lede = $('main.cover .sub'); (lede || cov).parentNode.insertBefore(card, lede ? lede.nextSibling : cov);
@@ -501,7 +511,7 @@
         var box = el('div', { class: 'w' }, [el('div', { class: 'h' }, [w])]);
         CHAPTERS.slice(wi * 5, wi * 5 + 5).forEach(function (c) {
           var pad = c[0] < 10 ? '0' + c[0] : '' + c[0];
-          box.appendChild(el('a', { class: p.done[c[0]] ? 'is-done' : '', href: root + 'chapters/' + pad + '-' + c[1] + '.html' }, [el('span', { class: 'n' }, [String(c[0])]), c[2]]));
+          box.appendChild(el('a', { class: p.done[c[0]] ? 'is-done' : '', href: root + CH_DIR + pad + '-' + c[1] + '.html' }, [el('span', { class: 'n' }, [String(c[0])]), c[2]]));
         });
         cov.appendChild(box);
       });
@@ -563,6 +573,8 @@
     audiobook();
   }
   function audiobook() {
+    // 2.0 drafts (body data-edition="2"): v1's narration and journey strip describe different text, so neither loads.
+    if (document.body.getAttribute('data-edition') === '2') return;
     window.BIG_CODE_BOOK_AUDIO = { root: root, chapter: chapterNo, chapters: CHAPTERS };
     var style = document.createElement('link');
     style.rel = 'stylesheet'; style.href = root + 'css/audiobook.css?v=20260923';

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1. The machine does exactly what you say. BIG CODE BOOK 2.0</title>
+<link rel="stylesheet" href="../../css/book.css?v=2026120303">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body data-chapter="1" data-edition="2">
+<main>
+  <div class="kicker">Chapter 1 <span class="tag need">NEED</span> <span class="tag">~40 min</span> <span class="tag">phone or Mac</span></div>
+  <h1>The machine does exactly what you say</h1>
+  <p class="lede">There is no mind inside a computer. It does what the code says, one small step at a time, very fast. It only does what you meant when what you meant is what the code says. The rest of this book is built on that.</p>
+
+  <div class="box recap"><div class="h">BEFORE WE START</div><p>You run a software company that AI agents build. You approve plans and say "ship it" most days. This book teaches you to read and write the code those plans turn into, with Memento as the example all the way through. This chapter is the bottom layer: what physically happens when code runs. Nothing to install. Read, press Run, and write four small programs.</p></div>
+
+  <h2>Quick check</h2>
+  <p style="color:var(--text-lo)">No earlier chapters yet, so three questions about you.</p>
+  <details class="check"><summary>When you hold Done in Memento, where do you think the work happens?</summary><div class="a">Hold on to your answer. Chapter 2 follows that one hold through every file it touches, on the phone and on servers, and you can compare.</div></details>
+  <details class="check"><summary>What is a program, physically?</summary><div class="a">A file of text on a disk. When it runs, that text becomes steps a chip follows. This chapter shows how.</div></details>
+  <details class="check"><summary>Does the computer understand what you want?</summary><div class="a">No. The AI agent you talk to guesses what you want. The machine under it guesses nothing. Keeping those two apart is what this chapter is for.</div></details>
+
+  <h2>The idea</h2>
+  <p>A computer is three parts and a loop.</p>
+  <p>The <dfn data-term="cpu">CPU</dfn> is a chip that does a few very simple things: add two numbers, copy a number from one place to another, compare two numbers, and jump to a different step. It does one, then the next, billions of times a second.</p>
+  <p><dfn data-term="memory">Memory</dfn> is a long row of numbered slots, each holding a number. The CPU reads the slots and writes to them. When the power goes off, the slots are wiped.</p>
+  <p>The disk keeps things when the power is off. A <dfn data-term="file">file</dfn> is a named chunk of data on the disk. Photos are files. Code is files too. Memento's phone app is about a thousand files of code, and chapter 11 shows you the command that counts them.</p>
+  <p>A <dfn data-term="program">program</dfn> is a file of instructions. Running it copies the instructions into memory, and the CPU starts at the first one and works forward. A program that is running is a <dfn data-term="process">process</dfn>. Memento open on your phone is one process. The database that stores your account runs as other processes, on other machines, in a data centre.</p>
+
+  <div class="box analogy"><div class="h">ANALOGY (TEMPORARY)</div><p>The CPU is a fast intern who cannot think. Memory is the intern's desk, covered in numbered sticky notes. The disk is a filing cabinet across the room. A program is a to-do list left on the desk. The intern reads line 1 and does exactly that, then line 2. If line 7 says "put the coffee in the bin", the coffee goes in the bin. The intern never asks whether you meant the cup.</p></div>
+
+  <figure class="fig-box">
+    <svg class="figure" viewBox="0 0 640 250" role="img" aria-label="Three boxes: CPU on the left, Memory in the middle as a row of numbered slots, Disk on the right holding files. Arrows show the CPU reading and writing memory, and programs being loaded from disk into memory.">
+      <rect class="bx acc" x="20" y="70" width="150" height="110" rx="8"/>
+      <text class="st b" x="95" y="110" text-anchor="middle">CPU</text>
+      <text class="st lo" x="95" y="132" text-anchor="middle">reads one instruction,</text>
+      <text class="st lo" x="95" y="148" text-anchor="middle">does it, reads the next</text>
+      <rect class="bx" x="230" y="50" width="200" height="150" rx="8"/>
+      <text class="st b" x="330" y="78" text-anchor="middle">Memory</text>
+      <rect class="bx" x="248" y="92" width="34" height="26" rx="4"/><text class="st mono" x="265" y="110" text-anchor="middle">0</text>
+      <rect class="bx" x="288" y="92" width="34" height="26" rx="4"/><text class="st mono" x="305" y="110" text-anchor="middle">1</text>
+      <rect class="bx" x="328" y="92" width="34" height="26" rx="4"/><text class="st mono" x="345" y="110" text-anchor="middle">2</text>
+      <rect class="bx" x="368" y="92" width="34" height="26" rx="4"/><text class="st mono" x="385" y="110" text-anchor="middle">3</text>
+      <rect class="bx" x="248" y="126" width="34" height="26" rx="4"/><text class="st mono" x="265" y="144" text-anchor="middle">4</text>
+      <rect class="bx" x="288" y="126" width="34" height="26" rx="4"/><text class="st mono" x="305" y="144" text-anchor="middle">5</text>
+      <rect class="bx" x="328" y="126" width="34" height="26" rx="4"/><text class="st mono" x="345" y="144" text-anchor="middle">6</text>
+      <rect class="bx" x="368" y="126" width="34" height="26" rx="4"/><text class="st mono" x="385" y="144" text-anchor="middle">7</text>
+      <text class="st lo" x="330" y="182" text-anchor="middle">numbered slots, wiped on power off</text>
+      <rect class="bx" x="490" y="70" width="130" height="110" rx="8"/>
+      <text class="st b" x="555" y="110" text-anchor="middle">Disk</text>
+      <text class="st lo" x="555" y="132" text-anchor="middle">files, kept when</text>
+      <text class="st lo" x="555" y="148" text-anchor="middle">the power is off</text>
+      <path class="ln acc" d="M170 110 H230"/>
+      <path class="ln acc" d="M230 140 H170"/>
+      <text class="st lo" x="200" y="100" text-anchor="middle">read</text>
+      <text class="st lo" x="200" y="158" text-anchor="middle">write</text>
+      <path class="ln" d="M490 125 H430"/>
+      <text class="st lo" x="460" y="115" text-anchor="middle">load</text>
+      <text class="st lo" x="320" y="232" text-anchor="middle">A program is a file on the disk. Running it loads it into memory for the CPU to work through.</text>
+    </svg>
+    <figcaption>The whole machine, at the level you need for this book.</figcaption>
+  </figure>
+
+  <p>The CPU has no idea what a goal, a streak or a person is. A streak of 12 days is the number 12 in a slot. "Show the streak" is thousands of instructions that end with numbers written to the part of memory the screen reads from. The meaning lives in people's heads. The machine has none.</p>
+  <p>That is why software breaks. Say a streak arrives as the text <code>"12"</code> instead of the number <code>12</code>, and the code adds one day. You meant 13. The machine joins two pieces of text and gives you <code>"121"</code>. Or the code asks whether day <code>"10"</code> comes after day <code>"9"</code>, both written as text. The machine compares text one character at a time, sees that "1" comes before "9", and says no. You meant one thing, the code said another, and the machine did what the code said. It will do that every time, at full speed.</p>
+
+  <h3>Where your AI agents fit</h3>
+  <p>When you tell an agent "show the badge after a week", the agent guesses what you mean. It reads the app, decides a week is 7 days, picks a file and writes the code. That guess is often good. But the agent only writes the code. Once it is written, the machine runs it exactly as written. If the agent guessed wrong, or typed 70 instead of 7, nothing in the machine notices.</p>
+  <p>So you always have two separate questions:</p>
+  <ul>
+    <li><strong>Did the agent understand me?</strong> That is a question about a guess. You answer it by reading the plan and the change.</li>
+    <li><strong>Does the code do what it says?</strong> That is a question about literal steps. You answer it by running the code and looking.</li>
+  </ul>
+  <p>Vibe coding skips both questions. This book teaches you to ask both, and to answer the second one yourself.</p>
+
+  <h2>See it</h2>
+  <p>Five tiny programs. Before you press Run on each one, <strong>say out loud what you think it will print</strong>. A wrong guess is useful: it marks a spot where your picture of the machine and the real machine differ.</p>
+  <p style="color:var(--text-lo)">You don't need the words yet. <code>console.log(...)</code> means "print this". <code>let</code> gives a value a name. Chapters 4 to 6 teach the rest properly.</p>
+
+  <div class="sb">
+// 1. The steps run in order. Nothing else happens.
+console.log("first");
+console.log("second");
+console.log("third");
+</div>
+
+  <div class="sb">
+// 2. Numbers and text. Quotes make something text.
+console.log(7 + 5);
+console.log("7" + "5");
+console.log("7" + 5);
+console.log("12" + 1);
+</div>
+
+  <div class="sb">
+// 3. Comparing. Guess each line before you run it.
+console.log(10 &gt; 9);
+console.log("10" &gt; "9");
+console.log(Number("10") &gt; Number("9"));
+</div>
+
+  <div class="sb">
+// 4. A name points at a value. Change the value, and the name shows the change.
+let streak = 3;
+console.log(streak);
+streak = streak + 1;
+console.log(streak);
+console.log(streak &gt; 3);
+</div>
+
+  <div class="sb">
+// 5. This loop never ends: nobody told n to change.
+// The sandbox stops it after 3 seconds. Read the message it gives you.
+let n = 0;
+while (n &lt; 10) {
+  // nobody changes n here, and the machine does not notice
+}
+console.log("done");   // never reached
+</div>
+
+  <p>Box 2 and box 3 are the ones to remember. With quotes, <code>"7"</code> is text, and <code>+</code> on text glues the pieces together, so <code>"7" + 5</code> is <code>"75"</code>. The machine picked a rule and applied it without asking you. In box 3, two pieces of text are compared character by character, the way a dictionary sorts words, so <code>"10"</code> sorts before <code>"9"</code>. <code>Number(...)</code> turns text into a number first, and then the comparison does what you meant. Real bugs in real apps come from exactly this: a number that arrived as text.</p>
+
+  <h2>Write it</h2>
+  <p>Now you write. Each box has checks at the bottom that print PASS or FAIL. Change only what the comment asks for, press Run, read the result, and try again until every line says PASS. <code>const</code> works like <code>let</code>, for a name that won't change.</p>
+
+  <div class="sb">
+// A. The streak arrived as text. Make next equal the NUMBER 13.
+// Hint: Number("12") turns the text "12" into the number 12.
+const streak = "12";
+
+const next = streak + 1;   // YOUR CHANGE: fix this line
+
+console.log(next);
+check("next is the number 13", next === 13);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <div class="sb">
+// B. Two days, written as text. Make isLater true, because day 10 comes after day 9.
+const today = "10";
+const yesterday = "9";
+
+const isLater = today &gt; yesterday;   // YOUR CHANGE: fix this line
+
+console.log(isLater);
+check("isLater is true", isLater === true);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <div class="sb">
+// C. Count n from 0 up to 10, then stop. Right now it never stops: run it and read the message.
+let n = 0;
+let rounds = 0;
+while (n &lt; 10) {
+  rounds = rounds + 1;
+  // YOUR CHANGE: add one line here so that n grows by 1 each time round
+}
+console.log("rounds:", rounds);
+check("went round exactly ten times", rounds === 10);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <div class="sb">
+// D. From a blank space. Write two lines:
+//    a name called weeks that holds the number 4,
+//    and a name called days that holds weeks times 7 (times is *).
+// Then print days.
+
+
+
+check("days is 28", typeof days !== "undefined" &amp;&amp; days === 28);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <h2>Now in Memento</h2>
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP</div>
+      <p>A button that does something important has to refuse to do it twice. If a finger triggers the code twice, the machine runs it twice. It has no idea that two Dones on one day make no sense. Someone has to write that rule down, in exact words, for every way a second press could happen.</p>
+    </div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+      <p>Holding Done is the most important touch in Memento. The control that draws it lives in <code>HoldToComplete.tsx</code>. When your finger lands, the first thing it runs is a rule about doing things twice:</p>
+<pre><code>const begin = useCallback(() =&gt; {
+  if (finished.current || holding.current || props.completed) return;
+  holding.current = true;</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/home/HoldToComplete.tsx#L115-L117">memento-native/src/home/HoldToComplete.tsx:115-117</a> (pin f5cbb505e)</div>
+      <p>In plain words: when a finger lands, if this hold already finished, or a hold is already filling, or today is already done, stop and do nothing. Otherwise, write down that a hold is now filling. <code>||</code> means "or", and <code>return</code> means "stop here". A check like this at the top of a function is a <dfn data-term="guard-clause">guard</dfn>.</p>
+      <p>Three seconds later, when the fill lands, the same file checks again before anything is saved:</p>
+<pre><code>const finish = useCallback(() =&gt; {
+  if (!holding.current || finished.current) return;
+  finished.current = true; holding.current = false; armed.value = 0;</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/home/HoldToComplete.tsx#L100-L102">memento-native/src/home/HoldToComplete.tsx:100-102</a> (pin f5cbb505e)</div>
+      <p><code>!</code> means "not". If no hold is filling, or this one already finished, stop. Otherwise mark it finished first, before anything else happens. Somebody sat down and named every way a second Done could get in. The machine would never have thought of any of them.</p>
+    </div>
+  </div>
+  <div class="box memento"><div class="h">THE ALTERNATIVE, AND WHY MEMENTO CHOSE THIS</div><p>The common shortcut is to grey the button out after one use. Memento does that too: once today is done, the control is disabled. But greying out only covers "today is done". It does nothing while your finger is still down, and nothing for VoiceOver, which can trigger the hold without a finger (the same file guards that path too). So the rule is written into the control itself, and again in the save: the code that records Done checks for a matching entry from the same day before adding another (chapter 16). A duplicate Done would be a false entry in someone's streak, which is why it gets more than one lock.</p></div>
+
+  <h2>Do it</h2>
+  <div class="ex">
+    <div class="h">Exercise <span class="tag">phone or Mac</span></div>
+    <div class="meta">Where: the boxes on this page. Expected: you get at least one prediction wrong, and all four Write it boxes end in PASS. Reset: the Reset button on each box. This cannot touch Memento.</div>
+    <ol>
+      <li>In box 2, add <code>console.log(7 + "5" + 5);</code>. Predict, then run. The machine works left to right and applies its rule at each step.</li>
+      <li>In box 3, change <code>"9"</code> to <code>"09"</code> in the second line. Predict, then run. Why did the answer change?</li>
+      <li>Finish Write it A to D. If one fails, read the FAIL line, change one thing, and run again. That loop of change, run and read is most of programming.</li>
+    </ol>
+  </div>
+
+  <h2>Catch the agent</h2>
+  <p>Each chapter ends with claims an agent might make about the code you just read. Decide true or false, and name the line that proves it, before you open the answer.</p>
+  <details class="check"><summary>"HoldToComplete has no protection against a double hold, so a fast second press while the bar is filling could save Done twice."</summary><div class="a">False. The first line of <code>begin</code> is <code>if (finished.current || holding.current || props.completed) return;</code>. While the bar fills, <code>holding.current</code> is true, so a second press stops right there.</div></details>
+  <details class="check"><summary>"In JavaScript, "10" &gt; "9" is true, because 10 is bigger than 9."</summary><div class="a">False. Both are text, so they are compared character by character, and "1" comes before "9". The proof is box 3: run it. When a claim is about what code does, running the code settles it.</div></details>
+
+  <div class="box why"><div class="h">ASK THE AGENT WHY (paste this into Codex or Fable)</div><pre><code>In memento-native/src/home/HoldToComplete.tsx at commit f5cbb505e, explain in plain words what each of the three conditions in the first line of begin() protects against. Quote the exact line you are explaining. Do not change anything.</code></pre><p>Then check its answer: open the link in the Memento lane above and find the line it quoted, character for character. An agent that quotes a line that isn't there is guessing.</p></div>
+
+  <div class="box words"><div class="h">WORDS YOU NOW OWN</div><dl>
+    <dt>CPU</dt><dd>The chip that does the work. It reads one small instruction, does exactly that, and reads the next. It understands nothing.</dd>
+    <dt>Memory</dt><dd>Numbered slots holding numbers. Fast, and wiped when the power goes off.</dd>
+    <dt>Disk and file</dt><dd>The disk keeps things when the power is off. A file is a named chunk of data on it. Code is files.</dd>
+    <dt>Program and process</dt><dd>A program is a file of instructions. A process is that program while it runs.</dd>
+    <dt>Literal execution</dt><dd>The machine does what the code says, not what its author meant. Most bugs live in the gap between the two.</dd>
+    <dt>Guard</dt><dd>A check at the top of a function that stops early when something is wrong. Memento's hold has two.</dd>
+  </dl></div>
+
+  <div class="box expiry"><div class="h">WHERE TODAY'S ANALOGY BREAKS</div><p>Breaks when: you picture one intern. A phone's CPU has several cores, each working through its own list at the same time. Memento's hold already uses two of these lists: the 3-second fill is drawn on the phone's UI thread, while the JavaScript that saves Done runs on another (chapter 15). A real CPU also reorders and predicts instructions to go faster. Real model: a process is a sequence of instructions, and the hardware guarantees the result looks as if they ran one at a time, in order. For everything in this book, "one obedient step at a time" gives you the right answers.</p></div>
+
+  <details class="hole"><summary>RABBIT HOLE: what an instruction physically is</summary><p>An instruction is a number. The people who design a CPU publish a table: this number means "add", that number means "copy". Your JavaScript never becomes those numbers on its own. A program called an engine reads it and runs it. In React Native apps like Memento, the engine is Hermes: when the app is built, Hermes turns the JavaScript into bytecode, a compact list of steps for Hermes itself, and on the phone Hermes works through that list. Memento's crash reports even record which engine was running (<code>src/runtime/crashReporting.ts</code>). Chapter 3 tells the story of how people stopped writing the numbers by hand.</p></details>
+</main>
+<script src="../../js/book.js?v=2026120303"></script>
+</body>
+</html>

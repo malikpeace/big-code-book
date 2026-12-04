@@ -1,2 +1,8 @@
-web ca8afc8 (v1378, frozen 2026-09-11)
-native 93bfa796 (fable/phase3-clarity, 2026-09-20)
+2.0 pin (2026-12-03): origin/fable/u18-ota1 f5cbb505ec74b1130443dc4715910023cdd5672e (test update 105, app 1.1)
+  app: memento-native/   server: supabase/   repo: github.com/malikpeace/memento (private)
+  Read it only with git show / git grep / git ls-tree on that sha. The ~/Downloads/MEMENTO checkout is a different branch.
+  Citation links: https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/<path>#L<a>-L<b>
+
+v1 pins (history, tag v1 of this repo):
+  web ca8afc8 (v1378, frozen 2026-09-11)
+  native 93bfa796 (fable/phase3-clarity, 2026-09-20)

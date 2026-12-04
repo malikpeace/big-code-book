@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2. One hold of Done, end to end. BIG CODE BOOK 2.0</title>
+<link rel="stylesheet" href="../../css/book.css?v=2026120303">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body data-chapter="2" data-edition="2">
+<main>
+  <div class="kicker">Chapter 2 <span class="tag need">NEED</span> <span class="tag">~45 min</span> <span class="tag">phone or Mac</span></div>
+  <h1>One hold of Done, end to end</h1>
+  <p class="lede">Holding Done for three seconds runs code in about a dozen files on your phone, then reaches a database in a data centre, while a reminder engine on another server runs on its own clock. This chapter is the map of that trip. Every later chapter zooms into one stop on it.</p>
+
+  <div class="box recap"><div class="h">LAST TIME</div><p>A computer is a CPU, memory and a disk, and a program is a file of instructions the machine runs literally. An agent guesses what you mean when it writes code; the machine guesses nothing when it runs it. Memento's hold control refuses a second Done with a guard on its very first line.</p></div>
+
+  <h2>Quick check</h2>
+  <details class="check"><summary>What does <code>"7" + 5</code> print, and why?</summary><div class="a"><code>"75"</code>. The quotes make 7 text, and <code>+</code> with text glues. The machine applied its rule; it did not ask what you meant.</div></details>
+  <details class="check"><summary>What is the difference between a program and a process?</summary><div class="a">A program is the file. A process is that file while it runs, loaded into memory with the CPU working through it.</div></details>
+  <details class="check"><summary>In <code>HoldToComplete</code>, what does <code>holding.current</code> being true stop?</summary><div class="a">A second hold starting while the first one is still filling. The guard sees it and returns before anything happens.</div></details>
+
+  <h2>The idea</h2>
+  <p>Software works like a relay. The work is handed from one piece of code to the next, and some of the pieces run on other computers. Here is the whole relay for the most important touch in Memento.</p>
+
+  <figure class="fig-box">
+    <svg class="figure" viewBox="0 0 640 300" role="img" aria-label="The Done map. Top row, on your phone: 1 the hold, 2 the command, 3 the gate, 4 saved on the phone, 5 the screen. An arrow from saved goes down to the bottom row, on servers: 6 the upload, about 4 seconds later, then 7 the database, which checks the revision. Separately, 8 reminders run every 30 minutes.">
+      <text class="st b" x="20" y="38">ON YOUR PHONE</text>
+      <rect class="bx acc" x="20" y="55" width="105" height="64" rx="8"/>
+      <text class="st b" x="72" y="82" text-anchor="middle">1 The hold</text>
+      <text class="st lo" x="72" y="102" text-anchor="middle">3 seconds</text>
+      <rect class="bx" x="145" y="55" width="105" height="64" rx="8"/>
+      <text class="st b" x="197" y="82" text-anchor="middle">2 Command</text>
+      <text class="st lo" x="197" y="102" text-anchor="middle">closeDay</text>
+      <rect class="bx" x="270" y="55" width="105" height="64" rx="8"/>
+      <text class="st b" x="322" y="82" text-anchor="middle">3 The gate</text>
+      <text class="st lo" x="322" y="102" text-anchor="middle">one way in</text>
+      <rect class="bx" x="395" y="55" width="105" height="64" rx="8"/>
+      <text class="st b" x="447" y="82" text-anchor="middle">4 Saved</text>
+      <text class="st lo" x="447" y="102" text-anchor="middle">on the phone</text>
+      <rect class="bx" x="520" y="55" width="105" height="64" rx="8"/>
+      <text class="st b" x="572" y="82" text-anchor="middle">5 Screen</text>
+      <text class="st lo" x="572" y="102" text-anchor="middle">flips, goes green</text>
+      <path class="ln acc" d="M125 87 H145"/><path class="ln acc" d="M250 87 H270"/><path class="ln acc" d="M375 87 H395"/><path class="ln acc" d="M500 87 H520"/>
+      <path class="ln cy" d="M447 119 V160 H322 V190"/>
+      <text class="st lo" x="440" y="152" text-anchor="middle">about 4 s after the last save</text>
+      <text class="st b" x="20" y="210">ON SERVERS</text>
+      <text class="st lo" x="20" y="228">Supabase, rented</text>
+      <rect class="bx cy" x="270" y="190" width="105" height="64" rx="8"/>
+      <text class="st b" x="322" y="217" text-anchor="middle">6 Upload</text>
+      <text class="st lo" x="322" y="237" text-anchor="middle">whole account</text>
+      <rect class="bx cy" x="395" y="190" width="105" height="64" rx="8"/>
+      <text class="st b" x="447" y="217" text-anchor="middle">7 Database</text>
+      <text class="st lo" x="447" y="237" text-anchor="middle">checks revision</text>
+      <rect class="bx" x="520" y="190" width="105" height="64" rx="8"/>
+      <text class="st b" x="572" y="217" text-anchor="middle">8 Reminders</text>
+      <text class="st lo" x="572" y="237" text-anchor="middle">every 30 min</text>
+      <path class="ln cy" d="M375 222 H395"/>
+      <text class="st lo" x="320" y="285" text-anchor="middle">Stops 1 to 5 happen in under a second. 6 and 7 happen a few seconds later. 8 runs on its own clock.</text>
+    </svg>
+    <figcaption>The Done map. You will see it again, with one stop lit, in every chapter of Part 4.</figcaption>
+  </figure>
+
+  <p>Read it as a story.</p>
+  <p><strong>1. The hold.</strong> Your finger lands on the Done control. For three seconds a bar fills and the phone ticks under your finger. Let go early and the bar runs back. Hold to the end and the control asks the screen around it to close the day.</p>
+  <p><strong>2. The command.</strong> The Home screen does not save anything itself. It hands the request to the code that owns your account. That code builds one record of today (this goal, this day, done now) and wraps it in a command: a small message that says what should change. This one is called <code>closeDay</code>.</p>
+  <p><strong>3. The gate.</strong> Every change to your account goes through one way in, and it checks each command at the door. Are you a member? Is it still the same goal? Is it still the same day? Then a function called a reducer makes the change: today's record, a proof entry, the streak.</p>
+  <p><strong>4. Saved on the phone.</strong> The new account is written to the phone's storage twice, and each copy is read back to make sure it landed. This all happens before the hold's code finishes. The done sound started a moment earlier, with the success tap.</p>
+  <p><strong>5. The screen.</strong> The code announces that the account changed. Every screen that is listening redraws, the box flips to done, and a second later the green page rises.</p>
+  <p><strong>6. The upload.</strong> About four seconds after the last change, the phone sends your whole account to Memento's database. It waits so that five quick changes go up as one upload instead of five.</p>
+  <p><strong>7. The database.</strong> The database only accepts the copy if nobody saved a newer one in the meantime. It checks a revision number: a count that goes up by one with every save. If the phone's number matches, the database saves and adds one. If not, it refuses and sends back the copy it has, and the phone merges the two and tries once more.</p>
+  <p><strong>8. Reminders.</strong> Separately, every 30 minutes, a program on a server decides which reminder, if any, each person gets today. A day you already closed gets no reminder about it. Done itself never sends a notification.</p>
+
+  <div class="box analogy"><div class="h">ANALOGY (TEMPORARY)</div><p>A gym's sign-in book. You sign at the front desk (the hold). The clerk checks your membership card and that it's today's page (the gate), writes your line, and copies it into a second book in case one gets coffee on it (saved twice). The board behind the desk updates (the screen). A few minutes later a courier takes a photocopy of your page to head office (the upload). Head office files it only if it is newer than the copy they already have (the revision). Head office's mail room sends reminder postcards on its own schedule, and skips anyone who already signed in today.</p></div>
+
+  <h3>The words, now that you have the picture</h3>
+  <p>Everything on the top row is the <dfn data-term="frontend">frontend</dfn>: the part that runs on the person's device. The bottom row is the <dfn data-term="backend">backend</dfn>: the part that runs on a <dfn data-term="server">server</dfn>, a computer somewhere else that answers requests from other computers.</p>
+  <p><dfn data-term="state">State</dfn> is everything the app currently remembers. In Memento, your whole account is one object in the phone's memory while the app runs. The <dfn data-term="database">database</dfn> is where saved data lives on the server side. <dfn data-term="sync">Sync</dfn> is the work of keeping the phone's copy and the database's copy the same, and the <dfn data-term="revision">revision</dfn> is the number that tells an old copy from a new one. Stop 8 is a <dfn data-term="scheduled-job">scheduled job</dfn>: a program a server runs on a clock, not because someone asked.</p>
+
+  <table>
+    <thead><tr><th>Stops</th><th>Runs on</th><th>Who pays</th></tr></thead>
+    <tbody>
+      <tr><td>1 to 5</td><td>the person's phone</td><td>they did, when they bought it</td></tr>
+      <tr><td>6 and 7</td><td>Supabase's servers</td><td>Memento, a monthly bill</td></tr>
+      <tr><td>8</td><td>Supabase's servers, then Apple's and Google's push services</td><td>Memento for the server; Apple and Google deliver pushes for free</td></tr>
+    </tbody>
+  </table>
+
+  <h2>See it</h2>
+  <p>A pretend Done, in one box. The waiting is shortened from four seconds to under one. Notice that the screen flips before the upload even starts. That is the phone staying quick while the slow part waits. Chapter 10 explains how the waiting works.</p>
+  <p style="color:var(--text-lo)"><code>function</code> names a list of steps to run later. <code>setTimeout(..., 800)</code> means "run this in 800 milliseconds". <code>if</code> runs its block only when the test is true.</p>
+
+  <div class="sb">
+// A pretend Done. Nothing here touches a real network or database.
+const database = { revision: 4, days: ["Mon", "Tue"] };   // the server's copy
+const phone = { revision: 4, days: ["Mon", "Tue"] };      // your phone's copy
+
+function hold() {
+  console.log("1. hold lands, done sound starts");
+  phone.days.push("Wed");                                 // 3. the reducer adds today
+  console.log("4. saved on the phone:", phone.days.join(", "));
+  console.log("5. screen flips to done");
+}
+
+function upload(copy) {
+  console.log("6. uploading, made at revision", copy.revision);
+  // 7. the database's rule: only accept a copy made from its latest revision
+  if (copy.revision !== database.revision) {
+    console.log("7. refused: stale revision");
+    return;
+  }
+  database.days = copy.days.slice();
+  database.revision = database.revision + 1;
+  copy.revision = database.revision;
+  console.log("7. saved, the database is now at revision", database.revision);
+}
+
+hold();
+setTimeout(function () { upload(phone); }, 800);
+console.log("... the phone waits before uploading ...");
+</div>
+
+  <div class="sb">
+// Two phones, one account. Both start at revision 4. Who wins?
+const database = { revision: 4 };
+
+function upload(name, madeAt) {
+  if (madeAt !== database.revision) {
+    console.log(name, "refused: made at", madeAt, "but the database is at", database.revision);
+    return;
+  }
+  database.revision = database.revision + 1;
+  console.log(name, "saved, database now at", database.revision);
+}
+
+upload("iPhone", 4);
+upload("iPad", 4);   // guess what happens before you run it
+</div>
+
+  <h2>Write it</h2>
+  <p>Same as last chapter: change only what the comments ask, run, and keep going until every line says PASS.</p>
+
+  <div class="sb">
+// A. Put the eight stops in the order they happen. Move whole lines up or down.
+const stops = [
+  "the database checks the revision",
+  "the hold",
+  "saved on the phone",
+  "the upload",
+  "the gate checks the command",
+  "reminders, on their own clock",
+  "the screen flips",
+  "the command",
+];
+
+const at = (s) =&gt; stops.indexOf(s);
+check("the hold comes first", at("the hold") === 0);
+check("the command comes before the gate", at("the command") &lt; at("the gate checks the command"));
+check("the gate comes before saving", at("the gate checks the command") &lt; at("saved on the phone"));
+check("saving comes before the screen flips", at("saved on the phone") &lt; at("the screen flips"));
+check("the screen flips before the upload", at("the screen flips") &lt; at("the upload"));
+check("the upload comes before the database", at("the upload") &lt; at("the database checks the revision"));
+check("reminders come last", at("reminders, on their own clock") === 7);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <div class="sb">
+// B. You are the database. Accept a copy only if it was made from your latest revision.
+const database = { revision: 7 };
+
+function accepts(madeAt) {
+  // YOUR CHANGE: replace false with a test that is true only when madeAt equals database.revision.
+  // === means "is exactly equal to".
+  return false;
+}
+
+check("accepts a copy made at revision 7", accepts(7) === true);
+check("refuses an old copy, made at revision 6", accepts(6) === false);
+check("refuses a copy from the future, revision 8", accepts(8) === false);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <div class="sb">
+// C. Find the bug. The phone uploads Wednesday, then Thursday.
+// Thursday gets refused, though nobody else saved anything. Run it first and read the output.
+const database = { revision: 4 };
+const phone = { revision: 4 };
+let saved = 0;
+
+function upload(day) {
+  if (phone.revision !== database.revision) {
+    console.log(day, "refused: phone at", phone.revision, "database at", database.revision);
+    return;
+  }
+  database.revision = database.revision + 1;
+  saved = saved + 1;
+  console.log(day, "saved, database now at", database.revision);
+  // YOUR CHANGE: one line is missing here. After a save, what should the phone remember?
+}
+
+upload("Wed");
+upload("Thu");
+check("both days saved", saved === 2);
+
+function check(name, ok) { console.log((ok ? "PASS  " : "FAIL  ") + name); }
+</div>
+
+  <h2>Now in Memento</h2>
+  <p>Now the real thing, stop by stop. You are not expected to read every symbol yet. You are expected to see that every stop on the map is a real line in a real file. Each link opens that exact line on GitHub, at the commit this book is pinned to.</p>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 1. the hold</div><p>An animation runs while the finger is down. If it reaches the end, the app does the real work. If the finger lifts first, it cancels.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>// the crest is the fill landing (a release cancels it, and a cancelled fill never finishes)
+progress.value = withTiming(1, { duration: HOLD_MS, easing: Easing.linear, reduceMotion: NEVER }, done =&gt; { if (done) runOnJS(finish)(); });</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/home/HoldToComplete.tsx#L122-L123">memento-native/src/home/HoldToComplete.tsx:122-123</a> (pin f5cbb505e)</div>
+      <p>Fill the bar from 0 to 1 over <code>HOLD_MS</code>, which is 3000 milliseconds. Only if the fill really reached the end (<code>done</code>), run <code>finish</code>, the function from chapter 1's guard.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 2. the command</div><p>The screen asks the code that owns the data to make the change, and waits for a yes or a no before it shows anything.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>// `done` sounds with the success tap, before the save (src/runtime/closeSound.ts)
+const result = soundedSave(soundHandle, !hadProof, () =&gt; act({ type: 'closeDay', record, ack: 0 }));
+if (result.status !== 'saved') return false;</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/runtime/LandingAccountHost.tsx#L1137-L1139">memento-native/src/runtime/LandingAccountHost.tsx:1137-1139</a> (pin f5cbb505e)</div>
+      <p>Start the done sound, then send the command <code>closeDay</code> with today's record. If the answer is anything other than "saved", report failure, and the Home box never shows the done stamp.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 3. the gate</div><p>One function checks every change before it is allowed in. One way in means one place to put the rules.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>if (command.type === 'actionCommand') {
+  const current = actionInput(view, ports.now(), false);
+  if (!current.paid || current.starHash !== command.starHash || current.today !== command.day) return { status: 'failed', message: 'Could not save. Try again.' };</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/runtime/rootRuntime.ts#L1186-L1188">memento-native/src/runtime/rootRuntime.ts:1186-1188</a> (pin f5cbb505e)</div>
+      <p>Not a member, a different goal (<code>starHash</code> identifies your goal), or a different day than the command was made for: refuse. Then the reducer writes the change:</p>
+<pre><code>records[day!] = json({ ...record, ...(goalId ? { goalId } : {}), at, closedAt: ctx.now });
+...
+streak(state, ctx.now);</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/runtime/actionAccount.ts#L839-L851">memento-native/src/runtime/actionAccount.ts:839-851</a> (pin f5cbb505e)</div>
+      <p>Store today's record under today's date, and between those two lines add a proof entry. Last, recount the streak.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 4. saved on the phone</div><p>Write the data somewhere that survives the app closing. Careful apps write, then read back what they wrote.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>storage.set(keys.pending, raw);
+if (storage.getString(keys.pending) !== raw) throw new JournalError('write-uncertain');
+storage.set(keys.primary, raw);
+if (storage.getString(keys.primary) !== raw) throw new JournalError('write-uncertain');</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/storage/journal.ts#L150-L153">memento-native/src/storage/journal.ts:150-153</a> (pin f5cbb505e)</div>
+      <p>Write the account into a spare copy, read it back, and stop with an error if it doesn't match. Then the same for the main copy. If the phone dies between the two writes, one good copy always survives.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 6. the upload</div><p>Don't upload on every change. Wait for a quiet moment, then send once.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>export const AUTO_SYNC = { firstMs: 2000, debounceMs: 4000, retryMs: 15000, maxRetryMs: 300000 } as const;</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/memento-native/src/runtime/productionRoot.ts#L183-L183">memento-native/src/runtime/productionRoot.ts:183</a> (pin f5cbb505e)</div>
+      <p>Wait 4,000 milliseconds after the last save (<code>debounceMs</code>). If the phone is offline, retry after 15 seconds, doubling up to 5 minutes. When the timer fires, the phone sends the whole account to the database through a function called <code>sync_user_state</code>.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 7. the database</div><p>The server keeps its own rules, because it cannot trust that every phone is up to date.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>if coalesce(p_expected_revision, 0) &lt;&gt; v_revision then
+  accepted := false;
+...
+  reason := 'stale_revision';
+...
+update public.user_state as us
+  set state = p_state,
+...
+      revision = us.revision + 1</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/supabase/migrations/20261010120000_user_state_size_bound.sql#L94-L135">supabase/migrations/20261010120000_user_state_size_bound.sql:94-135</a> (pin f5cbb505e)</div>
+      <p>This is SQL, the language databases speak. <code>&lt;&gt;</code> means "is not equal to". If the revision the phone expected is not the one stored, refuse and say why. Otherwise store the new account and add one to the revision. The same function also refuses a blank account that would overwrite real work.</p>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><div class="h">ANY APP: 8. reminders</div><p>Reminders come from a separate program that runs on a timer and reads what it knows about each person.</p></div>
+    <div class="lane mem"><div class="h">MEMENTO</div>
+<pre><code>// Memento push sender and subscription boundary.
+// The 30-minute cron computes one deterministic decision per user-goal local
+// day, then sends at most one coalesced notification per user on that day.</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/supabase/functions/push-tick/index.ts#L1-L3">supabase/functions/push-tick/index.ts:1-3</a> (pin f5cbb505e)</div>
+      <p>A "cron" is a scheduled job. Every 30 minutes this function makes one decision per person per day, and sends at most one notification. A closed day is an answered day, and an answered day gets no reminder to do it:</p>
+<pre><code>const answered = state === 'kept' || state === 'missed' || state === 'rest';
+if (answered) {</code></pre>
+      <div class="src"><a href="https://github.com/malikpeace/memento/blob/f5cbb505ec74b1130443dc4715910023cdd5672e/supabase/functions/_shared/notif-engine-v2.ts#L173-L174">supabase/functions/_shared/notif-engine-v2.ts:173-174</a> (pin f5cbb505e)</div>
+    </div>
+  </div>
+
+  <div class="box memento"><div class="h">THE ALTERNATIVE, AND WHY MEMENTO CHOSE THIS</div><p>The other design is server first: send Done to the server, wait for its yes, then show the green. It is simpler to reason about, because there is only ever one copy. It is also slow (every hold waits on the network) and broken on a train with no signal. Memento saves on the phone first, shows the result at once, and uploads a few seconds later, with the revision number keeping two devices from overwriting each other. The cost is real: for a few seconds the two copies disagree, and when two phones both change the account, someone has to write rules for merging them. Memento's merge rules are one of its largest files (<code>src/sync/mergeRules.js</code>, chapter 19). That cost buys a hold that works anywhere.</p></div>
+
+  <h2>Do it</h2>
+  <div class="ex">
+    <div class="h">Exercise <span class="tag">phone or Mac</span></div>
+    <div class="meta">Where: paper or the Notes app, then the boxes above. Expected: a drawing with eight stops, and all three Write it boxes at PASS. Reset: the Reset buttons. This cannot touch Memento.</div>
+    <ol>
+      <li>Close this page. Draw the map from memory: two rows, on the phone and on servers, eight stops. Write who pays next to each row.</li>
+      <li>Open the page again and compare. Circle what you missed. Next chapter's quick check asks about it.</li>
+      <li>In the first See it box, change <code>800</code> to <code>3000</code>. Notice that the screen still flips at once. How can the phone keep going while it waits? Hold that question for chapter 10.</li>
+      <li>In the two-phones box, add a line at the end: <code>upload("iPad", 5);</code>. Why does this one work?</li>
+    </ol>
+  </div>
+
+  <h2>Catch the agent</h2>
+  <details class="check"><summary>"Holding Done sends you a push notification to confirm it."</summary><div class="a">False. The function that registers phones for pushes says so on its first line: "This endpoint never sends a notification." (<code>supabase/functions/native-push/index.ts:1</code>). Pushes come from stop 8, every 30 minutes, and a closed day gets no reminder about it.</div></details>
+  <details class="check"><summary>"Done is saved to the server the moment the hold finishes."</summary><div class="a">False. It is saved on the phone at once (stop 4). The upload waits until 4 seconds after the last save: <code>debounceMs: 4000</code> in <code>AUTO_SYNC</code>.</div></details>
+  <details class="check"><summary>"If two phones save at the same time, the last one silently overwrites the first."</summary><div class="a">False. The database refuses a copy made from an older revision (<code>reason := 'stale_revision'</code>). It sends its own copy back with the refusal, and the phone merges the two and tries once more. You saw the refusal in the two-phones box.</div></details>
+
+  <div class="box why"><div class="h">ASK THE AGENT WHY (paste this into Codex or Fable)</div><pre><code>In memento-native at commit f5cbb505e, trace what happens after HoldToComplete's finish() calls onComplete, up to the call to sync_user_state. Name each file and function in order, and say which steps happen before the hold's code returns and which happen seconds later. Do not change anything.</code></pre><p>Then check two of its stops against the links in the Memento lanes above. Does each function it names exist in the file it says? Does its order match the map?</p></div>
+
+  <div class="box words"><div class="h">WORDS YOU NOW OWN</div><dl>
+    <dt>Frontend / backend</dt><dd>What runs on the person's device / what runs on servers they never see.</dd>
+    <dt>Server</dt><dd>A computer somewhere else that answers requests from other computers. Memento rents its servers from Supabase.</dd>
+    <dt>State</dt><dd>Everything the app currently remembers. In Memento, your whole account is one object.</dd>
+    <dt>Command</dt><dd>A small message that says what should change, like <code>closeDay</code>. In Memento every change goes through one gate as a command.</dd>
+    <dt>Reducer</dt><dd>The function that takes the current account and a command and returns the changed account.</dd>
+    <dt>Database</dt><dd>Where saved data lives on the server side.</dd>
+    <dt>Sync</dt><dd>Keeping the phone's copy and the database's copy the same.</dd>
+    <dt>Revision</dt><dd>A number that goes up by one with every save, so the database can refuse a copy made from an old version.</dd>
+    <dt>Scheduled job (cron)</dt><dd>A program a server runs on a clock, like Memento's reminder engine every 30 minutes.</dd>
+  </dl></div>
+
+  <div class="box expiry"><div class="h">WHERE TODAY'S ANALOGY BREAKS</div><p>Breaks when: you picture one courier taking one photocopy one way. The phone pulls the database's copy before it uploads, merges the two, and retries if it is refused, so information flows both ways. Head office also doesn't learn about your sign-in from the logbook alone: the reminder engine reads a separate, smaller set of facts the phone uploads after each confirmed sync. And there is no single clerk: stops 1 to 5 are several pieces of code on two threads, all on your phone. Real model: two copies of the same data on different machines, the phone's copy written first and shown at once, the database's copy updated a few seconds later and guarded by a revision number, and a scheduled job that reads what it was told and acts on its own clock.</p></div>
+
+  <details class="hole"><summary>RABBIT HOLE: why the bar fills on a different thread</summary><p>A phone redraws the screen about 60 to 120 times a second. If the code that draws the bar had to wait behind the JavaScript that saves your account, the bar could stutter at exactly the wrong moment. So Memento's hold uses a library called Reanimated, which runs the fill on the phone's UI thread, the one that draws the screen. When the fill lands, <code>runOnJS(finish)</code> hands control back to the JavaScript thread, which does the saving. Two threads, one smooth bar. Chapter 15 comes back to this.</p></details>
+</main>
+<script src="../../js/book.js?v=2026120303"></script>
+</body>
+</html>
